@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belot Card Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="header-content">
+                <div class="trump-indicator-left">
+                    <span>Contract:</span>
+                    <span id="trump-suit" class="trump-suit"></span>
+                </div>
+                <div class="debug-controls" style="display: none;">
+                    <label for="debug-checkbox">
+                        <input type="checkbox" id="debug-checkbox"> Show All Cards (Debug)
+                    </label>
+                </div>
+                <div class="scoreboard">
+                    <div class="team-score">
+                        <span class="team-label">Your Team:</span>
+                        <span id="team1-score">0</span>
+                        <div class="announcement-display" id="team1-announcement"></div>
+                    </div>
+                    <div class="team-score">
+                        <span class="team-label">Opponents:</span>
+                        <span id="team2-score">0</span>
+                        <div class="announcement-display" id="team2-announcement"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-board">
+            <!-- Top Player (Bot 1) -->
+            <div class="player-area player-top" id="player-top">
+                <div class="player-label-group">
+                    <div class="player-bid" id="bid-top"></div>
+                    <div class="player-info">
+                        <span class="player-name">Bot 1</span>
+                        <span class="cards-count" id="cards-top">8</span>
+                    </div>
+                </div>
+                <div class="hand-area" id="hand-top"></div>
+            </div>
+
+            <!-- Left Player (Bot 2) -->
+            <div class="player-area player-left" id="player-left">
+                <div class="player-label-group">
+                    <div class="player-bid" id="bid-left"></div>
+                    <div class="player-info">
+                        <span class="player-name">Bot 2</span>
+                        <span class="cards-count" id="cards-left">8</span>
+                    </div>
+                </div>
+                <div class="hand-area" id="hand-left"></div>
+            </div>
+
+            <!-- Right Player (Bot 3) -->
+            <div class="player-area player-right" id="player-right">
+                <div class="player-label-group">
+                    <div class="player-bid" id="bid-right"></div>
+                    <div class="player-info">
+                        <span class="player-name">Bot 3</span>
+                        <span class="cards-count" id="cards-right">8</span>
+                    </div>
+                </div>
+                <div class="hand-area" id="hand-right"></div>
+            </div>
+
+            <!-- Center Table -->
+            <div class="center-table">
+                <div class="played-cards" id="played-cards">
+                    <div class="card-slot" id="slot-top"></div>
+                    <div class="card-slot" id="slot-left"></div>
+                    <div class="card-slot" id="slot-right"></div>
+                    <div class="card-slot" id="slot-bottom"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Player (Human) -->
+            <div class="player-area player-bottom" id="player-bottom">
+                <div class="player-bid" id="bid-bottom"></div>
+                <div class="player-info">
+                    <span class="player-name">You</span>
+                    <span class="cards-count" id="cards-bottom">8</span>
+                </div>
+                <div class="hand-area" id="hand-bottom"></div>
+            </div>
+        </div>
+
+        
+        <!-- Bidding Interface (not a modal) -->
+        <div class="bidding-panel" id="bidding-panel" style="display: none;">
+            <h3>Your Turn to Bid</h3>
+            <div class="bidding-panel-content">
+                <div class="contract-buttons-panel">
+                    <button class="bid-btn-panel" data-contract="color-trump" data-suit="♣">♣ Clubs</button>
+                    <button class="bid-btn-panel" data-contract="color-trump" data-suit="♦">♦ Diamonds</button>
+                    <button class="bid-btn-panel" data-contract="color-trump" data-suit="♥">♥ Hearts</button>
+                    <button class="bid-btn-panel" data-contract="color-trump" data-suit="♠">♠ Spades</button>
+                    <button class="bid-btn-panel" data-contract="no-trumps">No Trumps</button>
+                    <button class="bid-btn-panel" data-contract="all-trumps">All Trumps</button>
+                </div>
+                <div class="action-buttons-panel">
+                    <button class="action-btn-panel pass-btn-panel">Pass</button>
+                    <button class="action-btn-panel double-btn-panel" id="double-btn-panel" style="display: none;">Double</button>
+                    <button class="action-btn-panel redouble-btn-panel" id="redouble-btn-panel" style="display: none;">Redouble</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="turn-indicator" id="turn-indicator"></div>
+        
+        <!-- Round Summary -->
+        <div class="round-summary" id="round-summary" style="display: none;">
+            <h2>Round <span id="summary-round-number"></span> Summary</h2>
+            <div class="summary-content">
+                <div class="summary-section">
+                    <h3>Contract</h3>
+                    <div id="summary-contract"></div>
+                </div>
+                <div class="summary-section">
+                    <h3>Team 1 (Your Team)</h3>
+                    <div id="summary-team1"></div>
+                </div>
+                <div class="summary-section">
+                    <h3>Team 2 (Opponents)</h3>
+                    <div id="summary-team2"></div>
+                </div>
+                <div class="summary-section">
+                    <h3>Final Scores</h3>
+                    <div id="summary-final"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div class="modal" id="victory-modal">
+        <div class="modal-content">
+            <h2 id="victory-message"></h2>
+            <button id="play-again-btn" class="btn">Play Again</button>
+        </div>
+    </div>
+
+    <!-- Announcement Modal -->
+    <div class="modal" id="announcement-modal">
+        <div class="modal-content">
+            <h2>Announce Combination</h2>
+            <p id="announcement-message">You have combinations in your hand. Choose one to announce:</p>
+            <div id="announcement-options" class="announcement-options"></div>
+            <button class="btn" id="skip-announcement-btn">Skip Announcement</button>
+        </div>
+    </div>
+
+
+    <script src="script.js"></script>
+</body>
+</html>
+

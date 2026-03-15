@@ -1,0 +1,1039 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+input,
+textarea {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 1400px;
+    padding: 20px;
+    position: relative;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.header h1 {
+    font-size: 2.5em;
+    margin-bottom: 15px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.trump-indicator-left {
+    font-size: 1.2em;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 10px 20px;
+    border-radius: 10px;
+    min-width: 200px;
+}
+
+.trump-indicator-left span:first-child {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.debug-controls {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 1em;
+}
+
+.debug-controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: white;
+}
+
+.debug-controls input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 15px;
+}
+
+.team-score {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 1.2em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.announcement-display {
+    font-size: 0.8em;
+    color: gold;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.team-label {
+    margin-right: 10px;
+}
+
+.trump-suit {
+    padding: 5px 15px;
+    background: rgba(255, 215, 0, 0.3);
+    border-radius: 5px;
+    border: 2px solid gold;
+    color: gold;
+    font-weight: bold;
+}
+
+.game-board {
+    position: relative;
+    width: 100%;
+    height: 680px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.player-area {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.player-bottom {
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.player-top {
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.player-left {
+    left: 110px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.player-right {
+    right: 110px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.player-bid {
+    margin-bottom: 5px;
+    font-size: 0.9em;
+    font-weight: bold;
+    text-align: center;
+    min-height: 20px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.player-bid:empty {
+    display: none;
+}
+
+.player-bid.bid-contract {
+    background: rgba(0, 255, 0, 0.3);
+    color: #90EE90;
+    border: 1px solid rgba(0, 255, 0, 0.5);
+}
+
+.player-bid.bid-pass {
+    background: rgba(200, 200, 200, 0.3);
+    color: #CCCCCC;
+}
+
+.player-bid.bid-double {
+    background: rgba(255, 165, 0, 0.3);
+    color: #FFA500;
+    border: 1px solid rgba(255, 165, 0, 0.5);
+}
+
+.player-bid.bid-redouble {
+    background: rgba(255, 0, 0, 0.3);
+    color: #FF6B6B;
+    border: 1px solid rgba(255, 0, 0, 0.5);
+}
+
+.player-info {
+    margin-bottom: 10px;
+    font-size: 1.1em;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Bot 2 (left) and Bot 3 (right) - row layout so name is beside the cards */
+#player-left {
+    flex-direction: row;
+    align-items: center;
+}
+
+#player-right {
+    flex-direction: row-reverse;
+    align-items: center;
+}
+
+#player-top .player-info,
+#player-left .player-info,
+#player-right .player-info {
+    position: static;
+    transform: none;
+    margin-bottom: 0;
+    font-size: 1.1em;
+    font-weight: bold;
+    background: rgba(0,0,0,0.2);
+    padding: 8px 16px;
+    border-radius: 10px;
+    min-width: 80px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row;
+    z-index: 2;
+}
+
+#player-left .player-info,
+#player-right .player-info {
+    margin: 0;
+}
+
+.player-label-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+#player-left .player-label-group {
+    margin-right: 30px;
+}
+
+#player-right .player-label-group {
+    margin-left: 30px;
+}
+
+.cards-count {
+    display: none !important;
+}
+
+.hand-area {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Side bots (left/right) show their cards vertically */
+.player-left .hand-area,
+.player-right .hand-area {
+    flex-direction: column;
+    align-items: center;
+    gap: 0; /* base gap handled by per-card margins */
+}
+
+.center-table {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(calc(-50% - 2px), -50%);
+    width: 300px;
+    height: 300px;
+    background: rgba(0, 100, 0, 0.2);
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.played-cards {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.card-slot {
+    position: absolute;
+    width: 80px;
+    height: 120px;
+}
+
+#slot-top {
+    top: 20px;
+    left: 52%;
+    transform: translateX(-50%);
+}
+
+#slot-left {
+    left: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+#slot-right {
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+#slot-bottom {
+    bottom: 30px;
+    left: 52%;
+    transform: translateX(-50%);
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    padding: 10px 20px;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.05);
+}
+
+.turn-indicator {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 1.2em;
+    font-weight: bold;
+    min-height: 30px;
+}
+
+.card {
+    width: 72px;
+    height: 102px;
+    background: linear-gradient(145deg, #fefefe 0%, #f5f5f5 100%);
+    border-radius: 10px;
+    border: 2px solid #c0c0c0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* Prevent hover highlight on ally (top) cards */
+.player-top .card:hover {
+    transform: none !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.9) !important;
+}
+
+/* Red suits - strong crimson for clarity */
+.card.red {
+    color: #b71c1c;
+}
+
+.card.red .card-suit,
+.card.red .card-suit-center {
+    color: #c62828;
+}
+
+/* Black suits - deep charcoal (not pure black for readability) */
+.card.black {
+    color: #1a1a1a;
+}
+
+.card.black .card-suit,
+.card.black .card-suit-center {
+    color: #212121;
+}
+
+/* Corner indices - rank above suit */
+.card-corner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.card-corner-top {
+    align-self: flex-start;
+}
+
+.card-corner-bottom {
+    align-self: flex-end;
+    transform: rotate(180deg);
+}
+
+.card .card-rank {
+    font-size: 0.95em;
+    letter-spacing: -0.5px;
+}
+
+.card .card-suit {
+    font-size: 1em;
+}
+
+.card-suit-center {
+    font-size: 1.6em;
+    text-align: center;
+    line-height: 1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    max-height: 40px;
+}
+
+.card.played {
+    position: absolute;
+    cursor: default;
+    z-index: 10;
+    width: 60px;
+    height: 85px;
+    padding: 4px;
+    font-size: 0.9em;
+}
+
+.card.played:hover {
+    transform: none;
+}
+
+.card-back {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    background-image: 
+        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255, 255, 255, 0.1) 10px, rgba(255, 255, 255, 0.1) 20px),
+        repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255, 255, 255, 0.1) 10px, rgba(255, 255, 255, 0.1) 20px);
+    border: 3px solid #0a0a1a;
+    color: transparent;
+    cursor: default;
+}
+
+.card-back:hover {
+    transform: none;
+}
+
+.card.legal {
+    border: 2px solid #2e7d32;
+    box-shadow: 0 0 12px rgba(46, 125, 50, 0.5), inset 0 0 0 1px rgba(46, 125, 50, 0.3);
+}
+
+.card.legal:hover {
+    border-color: #388e3c;
+    box-shadow: 0 0 18px rgba(56, 142, 60, 0.6);
+}
+
+/* Card back - hide any inner content, show pattern only */
+.card.card-back {
+    color: transparent !important;
+}
+
+.card.card-back .card-corner,
+.card.card-back .card-suit-center {
+    display: none;
+}
+
+/* Rotate side bots' card backs so they are vertical */
+.player-left .card.card-back {
+    transform: rotate(90deg);
+}
+
+.player-right .card.card-back {
+    transform: rotate(-90deg);
+}
+
+/* Prevent hover effects (like translateY and box-shadow) on side bots' card backs */
+.player-left .card.card-back:hover {
+    transform: rotate(90deg) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+.player-right .card.card-back:hover {
+    transform: rotate(-90deg) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Reduce vertical spacing by overlapping side cards slightly */
+.player-left .hand-area .card.card-back,
+.player-right .hand-area .card.card-back {
+    margin: 0;
+}
+
+.player-left .hand-area .card.card-back:not(:first-child),
+.player-right .hand-area .card.card-back:not(:first-child) {
+    margin-top: -25px; /* increase overlap, reduce space between side cards */
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    min-width: 300px;
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2.5em;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    z-index: 1001;
+}
+
+.modal-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+.modal-content h2 {
+    font-size: 2.5em;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content p {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+}
+
+.bidding-history {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 10px;
+    border-radius: 8px;
+    margin: 10px 0;
+    min-height: 40px;
+    max-height: 100px;
+    overflow-y: auto;
+    font-size: 0.9em;
+}
+
+.bidding-history-item {
+    padding: 5px 0;
+    font-size: 1.1em;
+}
+
+.bidding-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.contract-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.contract-buttons h3 {
+    grid-column: 1 / -1;
+    font-size: 1em;
+    margin: 0 0 8px 0;
+}
+
+.bid-btn {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    padding: 12px 16px;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.bid-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.05);
+}
+
+.bid-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    padding: 8px 20px;
+    font-size: 1em;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    min-width: 100px;
+}
+
+.action-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.05);
+}
+
+.action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pass-btn {
+    background: rgba(200, 200, 200, 0.3);
+}
+
+.double-btn {
+    background: rgba(255, 165, 0, 0.3);
+    border-color: orange;
+}
+
+.redouble-btn {
+    background: rgba(255, 0, 0, 0.3);
+    border-color: red;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+    .game-container {
+        padding: 10px;
+    }
+    
+    .header h1 {
+        font-size: 2em;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .scoreboard {
+        gap: 20px;
+    }
+    
+    .game-board {
+        height: 500px;
+        padding: 15px;
+    }
+    
+    /* Hide bot cards on mobile */
+    .player-top .hand-area,
+    .player-left .hand-area,
+    .player-right .hand-area {
+        display: none;
+    }
+    
+    /* Adjust player positions for mobile */
+    .player-left {
+        left: 20px;
+    }
+    
+    .player-right {
+        right: 20px;
+    }
+    
+    .player-top {
+        top: 10px;
+    }
+    
+    .player-bottom {
+        bottom: 10px;
+    }
+    
+    /* Adjust center table size for mobile */
+    .center-table {
+        width: 300px;
+        height: 300px;
+        transform: translate(-50%, calc(-50% - 40px));
+    }
+    
+    .card-slot {
+        width: 60px;
+        height: 90px;
+    }
+    
+    /* Mobile slot positioning with 20px offsets */
+    #slot-top {
+        top: 20px;
+    }
+    
+    #slot-left {
+        left: 20px;
+    }
+    
+    #slot-right {
+        right: 20px;
+    }
+    
+    #slot-bottom {
+        bottom: 20px;
+    }
+    
+    /* Make cards appropriately sized on mobile for better touch interaction */
+    .card {
+        width: 50px;
+        height: 70px;
+        padding: 3px;
+        font-size: 0.8em;
+    }
+    
+    .card .card-rank {
+        font-size: 0.7em;
+    }
+    
+    .card .card-suit {
+        font-size: 0.8em;
+    }
+    
+    .card-suit-center {
+        font-size: 1.2em;
+    }
+    
+    /* Reduce hover effect on mobile */
+    .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    
+    /* Force bottom player cards to single row */
+    .player-bottom .hand-area {
+        flex-wrap: nowrap;
+        gap: 3px;
+        justify-content: center;
+    }
+    
+    /* Adjust bidding panel for mobile */
+    .bidding-panel {
+        width: 90%;
+        max-width: 400px;
+    }
+    
+    .bidding-panel-content {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .contract-buttons-panel {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+    
+    .bid-btn-panel {
+        padding: 8px 12px;
+        font-size: 0.9em;
+    }
+}
+
+.announcement-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.announcement-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    padding: 12px 20px;
+    font-size: 1.1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    text-align: left;
+}
+
+.announcement-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.02);
+}
+
+.announcement-btn .announcement-name {
+    font-weight: bold;
+    font-size: 1.2em;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.announcement-btn .announcement-details {
+    font-size: 0.9em;
+    opacity: 0.9;
+    margin-top: 5px;
+}
+
+.announcement-btn .announcement-points {
+    font-size: 1.1em;
+    color: gold;
+    float: right;
+    margin-top: -25px;
+}
+
+.round-summary {
+    margin-top: 30px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.round-summary h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1.8em;
+}
+
+.summary-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.summary-section {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.summary-section h3 {
+    margin-bottom: 10px;
+    font-size: 1.2em;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+    padding-bottom: 5px;
+}
+
+.summary-section div {
+    font-size: 0.95em;
+    line-height: 1.6;
+}
+
+@keyframes cardMove {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Bidding Panel - centered in the middle of the table */
+.bidding-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, rgba(42, 82, 152, 0.95) 0%, rgba(30, 60, 114, 0.95) 100%);
+    padding: 20px 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    z-index: 1000;
+    min-width: 500px;
+    max-width: 90%;
+}
+
+.bidding-panel h3 {
+    color: white;
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 1.5em;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.bidding-panel-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.contract-buttons-panel {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.bid-btn-panel {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    padding: 10px 14px;
+    font-size: 0.95em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.bid-btn-panel:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.05);
+}
+
+.bid-btn-panel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.action-buttons-panel {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.action-btn-panel {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    padding: 10px 20px;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    min-width: 100px;
+}
+
+.action-btn-panel:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.05);
+}
+
+.action-btn-panel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pass-btn-panel {
+    background: rgba(200, 200, 200, 0.3);
+}
+
+.double-btn-panel {
+    background: rgba(255, 165, 0, 0.3);
+    border-color: orange;
+}
+
+.redouble-btn-panel {
+    background: rgba(255, 0, 0, 0.3);
+    border-color: red;
+}
